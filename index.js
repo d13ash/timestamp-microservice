@@ -25,6 +25,33 @@ app.get("/api/hello", function (req, res) {
 });
 
 
+// Timestamp API endpoint
+// Empty date parameter returns current time
+app.get('/api', function(req, res) {
+  const now = new Date();
+  res.json({
+    unix: now.getTime(),
+    utc: now.toUTCString()
+  });
+});
+app.get('/api/:date', function(req, res) {
+  let dateParam = req.params.date;
+  let date;
+  // Check if dateParam is a unix timestamp (all digits)
+  if (/^\d+$/.test(dateParam)) {
+    date = new Date(parseInt(dateParam));
+  } else {
+    date = new Date(dateParam);
+  }
+  if (date.toString() === 'Invalid Date') {
+    return res.json({ error: 'Invalid Date' });
+  }
+  res.json({
+    unix: date.getTime(),
+    utc: date.toUTCString()
+  });
+});
+
 
 // Listen on port set in environment variable or default to 3000
 var listener = app.listen(process.env.PORT || 3000, function () {
